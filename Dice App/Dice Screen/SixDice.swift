@@ -8,10 +8,33 @@
 import SwiftUI
 
 struct SixDice: View {
+    @State private var trigger = 0
+
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        VStack {
+            HStack{
+                AutoColor(trigger: trigger)
+                Spacer()
+                AutoColor(trigger: trigger)
+            }
+            HStack{
+                AutoColor(trigger: trigger)
+                Spacer()
+                AutoColor(trigger: trigger)
+            }
+            HStack{
+                AutoColor(trigger: trigger)
+                Spacer()
+                AutoColor(trigger: trigger)
+            }
+        }
+        .onTapGesture {
+            trigger += 1   // 👈 both will fire together
+        }
     }
 }
+
+
 
 #Preview {
     SixDice()

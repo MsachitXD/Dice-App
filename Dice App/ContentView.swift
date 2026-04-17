@@ -8,14 +8,18 @@
 import SwiftUI
 
 struct ContentView: View {
+    
+    @State private var trigger = 0
+
     var body: some View {
         VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+            AutoColor(trigger: trigger)
+            Spacer()
+            AutoColor(trigger: trigger)
         }
-        .padding()
+        .onTapGesture {
+            trigger += 1   // 👈 both will fire together
+        }
     }
 }
 

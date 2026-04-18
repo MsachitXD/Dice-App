@@ -8,8 +8,36 @@
 import SwiftUI
 
 struct VerticalColumn: View {
+    @State private var offset: CGFloat = 0
+    
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        GeometryReader { geo in
+            let height = geo.size.height
+            
+            VStack(spacing: 12) {
+                content
+                content
+            }
+            .offset(y: offset)
+            .onAppear {
+                offset = -height
+                withAnimation(.linear(duration: 4).repeatForever(autoreverses: false)) {
+                    offset = 0
+                }
+            }
+        }
+        .frame(width: 40)
+    }
+    
+    var content: some View {
+        VStack(spacing: -45) {
+            ForEach(0..<200, id: \.self) { _ in
+                Image(systemName: "chevron.right")
+                    .rotationEffect(.degrees(90)) // make it vertical
+                    .font(.system(size: 80))
+                    .foregroundColor(.black)
+            }
+        }
     }
 }
 

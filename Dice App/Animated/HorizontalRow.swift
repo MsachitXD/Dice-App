@@ -8,8 +8,35 @@
 import SwiftUI
 
 struct HorizontalRow: View {
+    @State private var offset: CGFloat = 0
+    
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        GeometryReader { geo in
+            let width = geo.size.width
+            
+            HStack(spacing: 12) {
+                content
+                content
+            }
+            .offset(x: offset)
+            .onAppear {
+                offset = -width
+                withAnimation(.linear(duration: 4).repeatForever(autoreverses: false)) {
+                    offset = 0
+                }
+            }
+        }
+        .frame(height: 40)
+    }
+    
+    var content: some View {
+        HStack(spacing: -20) {
+            ForEach(0..<200, id: \.self) { _ in
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 80))
+                    .foregroundColor(.black)
+            }
+        }
     }
 }
 

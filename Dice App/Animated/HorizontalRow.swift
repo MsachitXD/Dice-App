@@ -8,32 +8,32 @@
 import SwiftUI
 
 struct HorizontalRow: View {
-    @State private var offset: CGFloat = 0
-    
     var body: some View {
         GeometryReader { geo in
-            let width = geo.size.width
+            let width = max(geo.size.width, 1)
             
-            HStack(spacing: 12) {
-                content
-                content
-            }
-            .offset(x: offset)
-            .onAppear {
-                offset = -width
-                withAnimation(.linear(duration: 4).repeatForever(autoreverses: false)) {
-                    offset = 0
+            TimelineView(.animation) { timeline in
+                let time = timeline.date.timeIntervalSinceReferenceDate
+                let speed: CGFloat = 40
+                
+                let offset = (CGFloat(time) * speed)
+                    .truncatingRemainder(dividingBy: width)
+                
+                HStack(spacing: 12) {
+                    content
+                    content
                 }
+                .offset(x: offset - width) // 👈 key fix
             }
         }
         .frame(height: 40)
     }
     
     var content: some View {
-        HStack(spacing: -20) {
-            ForEach(0..<200, id: \.self) { _ in
+        HStack(spacing: -25) {
+            ForEach(0..<100, id: \.self) { _ in
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 80))
+                    .font(.system(size: 90))
                     .foregroundColor(.black)
             }
         }

@@ -8,33 +8,33 @@
 import SwiftUI
 
 struct VerticalColumn: View {
-    @State private var offset: CGFloat = 0
-    
     var body: some View {
         GeometryReader { geo in
-            let height = geo.size.height
+            let height = max(geo.size.height, 1)
             
-            VStack(spacing: 12) {
-                content
-                content
-            }
-            .offset(y: offset)
-            .onAppear {
-                offset = -height
-                withAnimation(.linear(duration: 4).repeatForever(autoreverses: false)) {
-                    offset = 0
+            TimelineView(.animation) { timeline in
+                let time = timeline.date.timeIntervalSinceReferenceDate
+                let speed: CGFloat = 40
+                
+                let offset = (CGFloat(time) * speed)
+                    .truncatingRemainder(dividingBy: height)
+                
+                VStack(spacing: 12) {
+                    content
+                    content
                 }
+                .offset(y: offset - height) // 👈 move DOWN
             }
         }
         .frame(width: 40)
     }
     
     var content: some View {
-        VStack(spacing: -45) {
-            ForEach(0..<200, id: \.self) { _ in
+        VStack(spacing: -35) {
+            ForEach(0..<100, id: \.self) { _ in
                 Image(systemName: "chevron.right")
-                    .rotationEffect(.degrees(90)) // make it vertical
-                    .font(.system(size: 80))
+                    .rotationEffect(.degrees(90)) // 👉 point DOWN
+                    .font(.system(size: 90))
                     .foregroundColor(.black)
             }
         }

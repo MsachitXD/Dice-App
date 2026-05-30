@@ -11,12 +11,12 @@ struct OneDice: View {
     @State private var trigger = 0
 
     var body: some View {
-        VStack {
+        GeometryReader { geo in
             AutoColor(trigger: trigger)
+                .frame(width: geo.size.width, height: geo.size.height)
         }
-        .onTapGesture {
-            trigger += 1   // 👈 both will fire together
-        }
+        .ignoresSafeArea()
+        .onTapGesture { trigger += 1 }
     }
 }
 

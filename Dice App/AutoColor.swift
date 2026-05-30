@@ -15,14 +15,16 @@ struct AutoColor: View {
     var trigger: Int
     
     var body: some View {
-        ZStack {
-            bgColor
-                .ignoresSafeArea()
-                .animation(.easeInOut(duration: 0.2), value: bgColor)
-            
-            DiceView(number: diceNumber)
+        GeometryReader { geo in
+            ZStack {
+                bgColor
+                    .animation(.easeInOut(duration: 0.2), value: bgColor)
+                
+                DiceView(number: diceNumber)
+                    .frame(width: geo.size.width, height: geo.size.height)
+            }
         }
-        .onChange(of: trigger) { _ in   // 👈 listen here
+        .onChange(of: trigger) { _ in
             startFastColorBurst()
         }
     }
@@ -30,13 +32,17 @@ struct AutoColor: View {
     func startFastColorBurst() {
         timer?.invalidate()
         
-        // Fast color change (every 0.1 sec)
+        // Haptic setup
+        let haptic = UIImpactFeedbackGenerator(style: .medium)
+        haptic.prepare()
+        haptic.impactOccurred() // ← first buzz on tap
+        
         timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in
             bgColor = randomColor()
             diceNumber = Int.random(in: 1...6)
+            haptic.impactOccurred() // ← buzz every color change
         }
         
-        // Stop after 2 seconds
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.80) {
             timer?.invalidate()
         }
@@ -44,9 +50,9 @@ struct AutoColor: View {
     
     func randomColor() -> Color {
         Color(
-            hue: Double.random(in: 0...1),        // full color wheel
-            saturation: Double.random(in: 0.7...1), // strong color (no grey)
-            brightness: Double.random(in: 0.7...0.9) // not too dark, not too bright
+            hue: Double.random(in: 0...1),
+            saturation: Double.random(in: 0.7...1),
+            brightness: Double.random(in: 0.7...0.9)
         )
     }
 }

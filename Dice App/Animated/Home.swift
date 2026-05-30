@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct Home: View {
-    @State private var selectedDice = "Select Dice"
+    @State private var selectedDice = "Choose Dice"
     var body: some View {
         NavigationStack{
             ZStack{
@@ -41,11 +41,11 @@ struct Home: View {
                     Spacer()
                     // 🔝 Title
                     HStack {
-                        Text("Dice")
+                        Text("ROLL")
                             .font(.system(size: 100))
                             .fontWeight(.thin)
                         
-                        Text("X")
+                        Text("XD")
                             .font(.system(size: 110))
                             .bold()
                     }
@@ -79,7 +79,7 @@ struct Home: View {
                             .foregroundColor(.white)
                             .cornerRadius(10)
                     }
-                    .disabled(selectedDice == "Select Dice")
+                    .disabled(selectedDice == "Choose Dice")
                 }
             }
             // 🔁 Navigation Logic

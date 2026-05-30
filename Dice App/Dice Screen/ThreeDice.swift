@@ -11,18 +11,25 @@ struct ThreeDice: View {
     @State private var trigger = 0
 
     var body: some View {
-        VStack {
-            AutoColor(trigger: trigger)
-            Spacer()
-            AutoColor(trigger: trigger)
-            Spacer()
-            AutoColor(trigger: trigger)
+        GeometryReader { geo in
+            let cellW = geo.size.width / 2
+            let cellH = geo.size.height / 2
+
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    AutoColor(trigger: trigger).frame(width: cellW, height: cellH)
+                    AutoColor(trigger: trigger).frame(width: cellW, height: cellH)
+                }
+                // ← bottom dice full width, same height
+                AutoColor(trigger: trigger)
+                    .frame(width: geo.size.width, height: cellH)
+            }
         }
-        .onTapGesture {
-            trigger += 1   // 👈 both will fire together
-        }
+        .ignoresSafeArea()
+        .onTapGesture { trigger += 1 }
     }
 }
+
 
 #Preview {
     ThreeDice()

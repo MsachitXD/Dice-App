@@ -11,14 +11,17 @@ struct TwoDice: View {
     @State private var trigger = 0
 
     var body: some View {
-        VStack {
-            AutoColor(trigger: trigger)
-            Spacer()
-            AutoColor(trigger: trigger)
+        GeometryReader { geo in
+            let h = geo.size.height / 2
+            let w = geo.size.width
+
+            VStack(spacing: 0) {
+                AutoColor(trigger: trigger).frame(width: w, height: h)
+                AutoColor(trigger: trigger).frame(width: w, height: h)
+            }
         }
-        .onTapGesture {
-            trigger += 1   // 👈 both will fire together
-        }
+        .ignoresSafeArea()
+        .onTapGesture { trigger += 1 }
     }
 }
 

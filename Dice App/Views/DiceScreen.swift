@@ -10,6 +10,7 @@ import Combine
 
 struct DiceScreen: View {
     let diceCount: Int
+    @Environment(\.dismiss) private var dismiss
     @StateObject private var vm    = DiceScreenViewModel()
     @StateObject private var shake = ShakeDetector()
 
@@ -19,17 +20,15 @@ struct DiceScreen: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            // ── Custom nav bar (no toolbar at all) ──
             VStack(spacing: 0) {
                 HStack {
-                    BackButton()   // ← just sits here, no toolbar magic
+                    BackButton()
                     Spacer()
-                    Text("\(diceCount) \(diceCount == 1 ? "DIE" : "DICE")")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                    Text("\(diceCount) DICE")
+                        .font(.custom("SpaceGrotesk-Bold", size: 14))
                         .tracking(2)
                         .foregroundStyle(.white.opacity(0.6))
                     Spacer()
-                    // invisible spacer to center the title
                     BackButton().opacity(0)
                 }
                 .padding(.horizontal, 20)
@@ -48,7 +47,7 @@ struct DiceScreen: View {
                                         color:  vm.dice[index].color,
                                         isLocked: locked
                                     )
-                                    .frame(width: 140, height: 140)  // ← FIXED SIZE
+                                    .frame(width: 140, height: 140)
                                     .scaleEffect(vm.isRolling && !locked ? 0.85 : 1.0)
                                     .rotationEffect(
                                         .degrees(vm.rotations.indices.contains(index)
@@ -80,17 +79,51 @@ struct DiceScreen: View {
                 VStack(spacing: 6) {
                     ShakeHint()
                     Text("tap to lock · shake to roll")
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .font(.custom("SpaceGrotesk-Medium", size: 12))
                         .foregroundStyle(.white.opacity(0.25))
                 }
                 .padding(.bottom, 32)
             }
+
+            // ALL SIXES banner
+            if vm.showConfetti {
+                VStack {
+                    Text("🎲 ALL SIXES! 🎲")
+                        .font(.system(size: 22, weight: .black, design: .rounded))
+                        .foregroundStyle(.yellow)
+                        .shadow(color: .yellow, radius: 20)
+                        .padding(.vertical, 12)
+                        .padding(.horizontal, 24)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(.black.opacity(0.85))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .strokeBorder(.yellow.opacity(0.8), lineWidth: 2)
+                                )
+                        )
+                        .transition(.scale(scale: 0.5).combined(with: .opacity))
+                    Spacer()
+                }
+                .padding(.top, 110)
+                .animation(.spring(response: 0.4, dampingFraction: 0.6), value: vm.showConfetti)
+                .allowsHitTesting(false)
+            }
+
+            // Confetti
+            ConfettiOverlay(isShowing: $vm.showConfetti)
         }
         .navigationBarBackButtonHidden()
-        .toolbar(.hidden, for: .navigationBar)  // ← hide toolbar completely
+        .toolbar(.hidden, for: .navigationBar)
         .onAppear    { vm.setup(count: diceCount); shake.start() }
         .onDisappear { shake.stop() }
         .onChange(of: shake.shakeCount) { vm.roll() }
+        .gesture(
+            DragGesture()
+                .onEnded { v in
+                    if v.translation.width > 80 { dismiss() }
+                }
+        )
     }
 
     private func flatIndex(row: Int, col: Int, rows: [[Int]]) -> Int {
@@ -99,7 +132,6 @@ struct DiceScreen: View {
         return idx + col
     }
 }
-
 
 #Preview {
     NavigationStack {

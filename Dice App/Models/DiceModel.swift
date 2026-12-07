@@ -32,7 +32,7 @@ let pipLayouts: [Int: [(CGFloat, CGFloat)]] = [
 func gridRows(for count: Int) -> [[Int]] {
     switch count {
     case 1: return [[1]]
-    case 2: return [[1], [1]]
+    case 2: return [[2]]        // ← side by side, 1 row
     case 3: return [[2], [1]]
     case 4: return [[2], [2]]
     case 5: return [[2], [2], [1]]

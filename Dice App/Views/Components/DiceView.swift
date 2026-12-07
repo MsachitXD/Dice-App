@@ -43,8 +43,7 @@ struct DiceView: View {
                     HStack {
                         Spacer()
                         Text("\(number)")
-                            .font(.system(size: min(w, h) * 0.18,
-                                         weight: .bold, design: .rounded))
+                            .font(.custom("Orbitron-Bold", size: min(w, h) * 0.15))
                             .foregroundStyle(color.opacity(0.45))
                             .padding(10)
                     }

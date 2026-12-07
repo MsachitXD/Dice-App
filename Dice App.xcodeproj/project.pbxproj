@@ -27,6 +27,7 @@
 		884CB0E72F92204C00A23E24 /* Dice App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Dice App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		884CB0F42F92204D00A23E24 /* Dice AppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Dice AppTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		884CB0FE2F92204D00A23E24 /* Dice AppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Dice AppUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		885FDB9930C6DCE00072F519 /* Dice-App-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Dice-App-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -75,6 +76,7 @@
 		884CB0DE2F92204C00A23E24 = {
 			isa = PBXGroup;
 			children = (
+				885FDB9930C6DCE00072F519 /* Dice-App-Info.plist */,
 				884CB0E92F92204C00A23E24 /* Dice App */,
 				884CB0F72F92204D00A23E24 /* Dice AppTests */,
 				884CB1012F92204D00A23E24 /* Dice AppUITests */,
@@ -402,10 +404,13 @@
 				DEVELOPMENT_TEAM = CBBL976TY3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Dice-App-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Dicey;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -437,10 +442,13 @@
 				DEVELOPMENT_TEAM = CBBL976TY3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Dice-App-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Dicey;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

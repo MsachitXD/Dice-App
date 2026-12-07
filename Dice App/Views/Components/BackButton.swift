@@ -51,7 +51,7 @@ struct BackButton: View {
                     .animation(.easeInOut(duration: 0.2), value: isSpinning)
 
                 Text("Back")
-                    .font(.system(size: 20, weight: .bold, design: .monospaced))
+                    .font(.custom("SpaceGrotesk-Bold", size: 20))
                     .foregroundStyle(Color.neons[1])
                     .shadow(color: Color.neons[1], radius: 4)
             }

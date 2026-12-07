@@ -6,13 +6,103 @@
 //
 
 import SwiftUI
+import Combine
 
 struct DiceScreen: View {
+    let diceCount: Int
+    @StateObject private var vm    = DiceScreenViewModel()
+    @StateObject private var shake = ShakeDetector()
+
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        let rows = gridRows(for: diceCount)
+
+        ZStack {
+            Color.black.ignoresSafeArea()
+
+            // ── Custom nav bar (no toolbar at all) ──
+            VStack(spacing: 0) {
+                HStack {
+                    BackButton()   // ← just sits here, no toolbar magic
+                    Spacer()
+                    Text("\(diceCount) \(diceCount == 1 ? "DIE" : "DICE")")
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .tracking(2)
+                        .foregroundStyle(.white.opacity(0.6))
+                    Spacer()
+                    // invisible spacer to center the title
+                    BackButton().opacity(0)
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
+                .padding(.bottom, 12)
+
+                VStack(spacing: 16) {
+                    ForEach(rows.indices, id: \.self) { r in
+                        HStack(spacing: 16) {
+                            ForEach(0..<rows[r][0], id: \.self) { col in
+                                let index = flatIndex(row: r, col: col, rows: rows)
+                                if index < vm.dice.count {
+                                    let locked = vm.lockedIndices.contains(index)
+                                    DiceView(
+                                        number: vm.dice[index].number,
+                                        color:  vm.dice[index].color,
+                                        isLocked: locked
+                                    )
+                                    .frame(width: 140, height: 140)  // ← FIXED SIZE
+                                    .scaleEffect(vm.isRolling && !locked ? 0.85 : 1.0)
+                                    .rotationEffect(
+                                        .degrees(vm.rotations.indices.contains(index)
+                                                 ? vm.rotations[index] : 0)
+                                    )
+                                    .offset(
+                                        vm.offsets.indices.contains(index)
+                                        ? vm.offsets[index] : .zero
+                                    )
+                                    .animation(
+                                        vm.isRolling && !locked
+                                        ? .easeInOut(duration: 0.08)
+                                        : .spring(response: 0.4, dampingFraction: 0.5),
+                                        value: vm.rotations.indices.contains(index)
+                                               ? vm.rotations[index] : 0
+                                    )
+                                    .onTapGesture {
+                                        HapticsManager.impact(.light)
+                                        vm.toggleLock(index: index)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 24)
+                .frame(maxHeight: .infinity)
+
+                VStack(spacing: 6) {
+                    ShakeHint()
+                    Text("tap to lock · shake to roll")
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.25))
+                }
+                .padding(.bottom, 32)
+            }
+        }
+        .navigationBarBackButtonHidden()
+        .toolbar(.hidden, for: .navigationBar)  // ← hide toolbar completely
+        .onAppear    { vm.setup(count: diceCount); shake.start() }
+        .onDisappear { shake.stop() }
+        .onChange(of: shake.shakeCount) { vm.roll() }
+    }
+
+    private func flatIndex(row: Int, col: Int, rows: [[Int]]) -> Int {
+        var idx = 0
+        for r in 0..<row { idx += rows[r][0] }
+        return idx + col
     }
 }
 
+
 #Preview {
-    DiceScreen()
+    NavigationStack {
+        DiceScreen(diceCount: 1)
+    }
 }

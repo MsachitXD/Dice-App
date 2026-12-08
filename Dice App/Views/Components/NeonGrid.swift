@@ -34,6 +34,6 @@ struct NeonGrid: View {
 #Preview {
     ZStack {
         Color.black.ignoresSafeArea()
-        NeonGrid().opacity(0.1)
+        NeonGrid().opacity(0.1).ignoresSafeArea()
     }
 }

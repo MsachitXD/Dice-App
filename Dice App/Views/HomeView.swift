@@ -12,6 +12,7 @@ enum AppRoute: Hashable {
     case diceScreen(Int)
     case rollHistory
     case settings
+    case stats
 }
 
 struct HomeView: View {
@@ -119,17 +120,36 @@ struct HomeView: View {
                     }
                     .padding(.horizontal, 32)
 
-                    Button {
-                        if settings.hapticsEnabled { HapticsManager.impact(.light) }
-                        path.append(.rollHistory)
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "clock.arrow.circlepath")
-                            Text("ROLL HISTORY")
-                                .font(.custom("SpaceGrotesk-Bold", size: 12))
-                                .tracking(2)
+                    // 🔄 history + stats side by side
+                    HStack(spacing: 24) {
+                        Button {
+                            if settings.hapticsEnabled { HapticsManager.impact(.light) }
+                            path.append(.rollHistory)
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "clock.arrow.circlepath")
+                                Text("HISTORY")
+                                    .font(.custom("SpaceGrotesk-Bold", size: 12))
+                                    .tracking(2)
+                            }
+                            .foregroundStyle(.white.opacity(0.35))
                         }
-                        .foregroundStyle(.white.opacity(0.35))
+
+                        Text("·")
+                            .foregroundStyle(.white.opacity(0.2))
+
+                        Button {
+                            if settings.hapticsEnabled { HapticsManager.impact(.light) }
+                            path.append(.stats)
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "chart.bar.fill")
+                                Text("STATS")
+                                    .font(.custom("SpaceGrotesk-Bold", size: 12))
+                                    .tracking(2)
+                            }
+                            .foregroundStyle(.white.opacity(0.35))
+                        }
                     }
 
                     Spacer()
@@ -143,6 +163,8 @@ struct HomeView: View {
                     RollHistoryView()
                 case .settings:
                     SettingsView()
+                case .stats:
+                    StatsView()
                 }
             }
         }

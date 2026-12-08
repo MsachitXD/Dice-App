@@ -5,6 +5,11 @@
 //  Created by Sachit Mittal on 08/12/26.
 //
 
+//
+//  RollHistoryStore.swift
+//  Dice App
+//
+
 import Foundation
 import Combine
 
@@ -21,6 +26,11 @@ final class RollHistoryStore: ObservableObject {
     func add(_ entry: RollEntry) {
         entries.insert(entry, at: 0)
         if entries.count > maxEntries { entries = Array(entries.prefix(maxEntries)) }
+        save()
+    }
+
+    func remove(_ entry: RollEntry) {
+        entries.removeAll { $0.id == entry.id }
         save()
     }
 

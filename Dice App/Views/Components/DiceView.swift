@@ -11,7 +11,7 @@ import Combine
 struct DiceView: View {
     let number: Int
     let color: Color
-    var isLocked: Bool = false          // 🔒 NEW
+    var isLocked: Bool = false
 
     var body: some View {
         GeometryReader { geo in

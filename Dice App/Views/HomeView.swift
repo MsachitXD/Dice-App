@@ -8,9 +8,16 @@
 import SwiftUI
 import Combine
 
+enum AppRoute: Hashable {
+    case diceScreen(Int)
+    case rollHistory
+    case settings
+}
+
 struct HomeView: View {
     @StateObject private var vm = HomeViewModel()
-    @State private var path: [Int] = []
+    @ObservedObject private var settings = SettingsStore.shared
+    @State private var path: [AppRoute] = []
     @State private var titleGlow = false
     @State private var rollPressed = false
 
@@ -31,6 +38,20 @@ struct HomeView: View {
                 .ignoresSafeArea()
 
                 VStack(spacing: 32) {
+                    HStack {
+                        Spacer()
+                        Button {
+                            if settings.hapticsEnabled { HapticsManager.impact(.light) }
+                            path.append(.settings)
+                        } label: {
+                            Image(systemName: "gearshape.fill")
+                                .font(.system(size: 20))
+                                .foregroundStyle(.white.opacity(0.4))
+                        }
+                        .padding(.trailing, 28)
+                        .padding(.top, 8)
+                    }
+
                     Spacer()
 
                     VStack(spacing: 4) {
@@ -78,10 +99,10 @@ struct HomeView: View {
 
                     Button {
                         withAnimation(.spring(response: 0.15, dampingFraction: 0.5)) { rollPressed = true }
-                        HapticsManager.impact(.medium)
+                        if settings.hapticsEnabled { HapticsManager.impact(.medium) }
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { rollPressed = false }
-                            path.append(vm.diceCount)
+                            path.append(.diceScreen(vm.diceCount))
                         }
                     } label: {
                         Text("ROLL")
@@ -98,12 +119,31 @@ struct HomeView: View {
                     }
                     .padding(.horizontal, 32)
 
+                    Button {
+                        if settings.hapticsEnabled { HapticsManager.impact(.light) }
+                        path.append(.rollHistory)
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "clock.arrow.circlepath")
+                            Text("ROLL HISTORY")
+                                .font(.custom("SpaceGrotesk-Bold", size: 12))
+                                .tracking(2)
+                        }
+                        .foregroundStyle(.white.opacity(0.35))
+                    }
+
                     Spacer()
                 }
-                .padding(.horizontal, 28)
             }
-            .navigationDestination(for: Int.self) { count in
-                DiceScreen(diceCount: count)
+            .navigationDestination(for: AppRoute.self) { route in
+                switch route {
+                case .diceScreen(let count):
+                    DiceScreen(diceCount: count)
+                case .rollHistory:
+                    RollHistoryView()
+                case .settings:
+                    SettingsView()
+                }
             }
         }
     }

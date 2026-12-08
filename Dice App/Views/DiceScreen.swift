@@ -13,6 +13,7 @@ struct DiceScreen: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var vm    = DiceScreenViewModel()
     @StateObject private var shake = ShakeDetector()
+    @ObservedObject private var settings = SettingsStore.shared
 
     var body: some View {
         let rows = gridRows(for: diceCount)
@@ -42,13 +43,17 @@ struct DiceScreen: View {
                                 let index = flatIndex(row: r, col: col, rows: rows)
                                 if index < vm.dice.count {
                                     let locked = vm.lockedIndices.contains(index)
+                                    let landed = vm.landedIndices.contains(index)
                                     DiceView(
                                         number: vm.dice[index].number,
                                         color:  vm.dice[index].color,
                                         isLocked: locked
                                     )
                                     .frame(width: 140, height: 140)
-                                    .scaleEffect(vm.isRolling && !locked ? 0.85 : 1.0)
+                                    .scaleEffect(
+                                        landed && !vm.isRolling ? 1.0 :
+                                        vm.isRolling && !locked ? 0.85 : 1.0
+                                    )
                                     .rotationEffect(
                                         .degrees(vm.rotations.indices.contains(index)
                                                  ? vm.rotations[index] : 0)
@@ -64,8 +69,12 @@ struct DiceScreen: View {
                                         value: vm.rotations.indices.contains(index)
                                                ? vm.rotations[index] : 0
                                     )
+                                    .animation(
+                                        .spring(response: 0.3, dampingFraction: 0.4),
+                                        value: landed
+                                    )
                                     .onTapGesture {
-                                        HapticsManager.impact(.light)
+                                        if settings.hapticsEnabled { HapticsManager.impact(.light) }
                                         vm.toggleLock(index: index)
                                     }
                                 }
@@ -85,8 +94,7 @@ struct DiceScreen: View {
                 .padding(.bottom, 32)
             }
 
-            // ALL SIXES banner
-            if vm.showConfetti {
+            if vm.showConfetti && settings.confettiEnabled {
                 VStack {
                     Text("🎲 ALL SIXES! 🎲")
                         .font(.system(size: 22, weight: .black, design: .rounded))
@@ -110,8 +118,9 @@ struct DiceScreen: View {
                 .allowsHitTesting(false)
             }
 
-            // Confetti
-            ConfettiOverlay(isShowing: $vm.showConfetti)
+            if settings.confettiEnabled {
+                ConfettiOverlay(isShowing: $vm.showConfetti)
+            }
         }
         .navigationBarBackButtonHidden()
         .toolbar(.hidden, for: .navigationBar)

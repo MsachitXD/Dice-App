@@ -6,13 +6,14 @@
 //
 
 import SwiftUI
+import Combine
 
-struct SettingsStore: View {
-    var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
-    }
-}
+final class SettingsStore: ObservableObject {
+    static let shared = SettingsStore()
 
-#Preview {
-    SettingsStore()
+    @AppStorage("sound_enabled")    var soundEnabled:    Bool = true
+    @AppStorage("haptics_enabled")  var hapticsEnabled:  Bool = true
+    @AppStorage("confetti_enabled") var confettiEnabled: Bool = true
+
+    private init() {}
 }
